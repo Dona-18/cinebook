@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineBook – Cinema Ticket Booking System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ===== TOP NAVIGATION ===== -->
+  <header class="topbar">
+    <div class="logo" id="logo">
+      <span class="logo-icon">🎬</span>
+      <span>Cine<b>Book</b></span>
+    </div>
+    <nav class="nav">
+      <button class="nav-link" data-nav="home">Home</button>
+      <button class="nav-link" data-nav="movies">Movies</button>
+      <button class="nav-link" data-nav="bookings">My Bookings <span class="badge" id="bookingCount">0</span></button>
+    </nav>
+  </header>
+
+  <!-- ===== PROGRESS STEPS (Movie → ... → Receipt) ===== -->
+  <div class="progress hidden" id="progress"></div>
+
+  <main>
+
+    <!-- ===== SCREEN: HOME / MAIN MENU ===== -->
+    <section class="screen" id="screen-home">
+      <div class="hero">
+        <div>
+          <span class="eyebrow">Now Showing in Cinemas</span>
+          <h1>Book Your <span>Movie</span> Experience</h1>
+          <p>Pick a movie, choose your cinema, grab the best seats and get your digital ticket in seconds.</p>
+          <button class="btn btn-primary btn-lg" onclick="startBooking()">🎟️ Book Ticket Now</button>
+        </div>
+        <div class="hero-posters" id="heroPosters"></div>
+      </div>
+
+      <div class="options">
+        <button class="option-card" onclick="startBooking()">
+          <span class="option-num">01</span>
+          <div class="option-icon">🎟️</div>
+          <h3>Book Ticket</h3>
+          <p>Start a new booking step by step.</p>
+        </button>
+        <button class="option-card" onclick="viewMovies()">
+          <span class="option-num">02</span>
+          <div class="option-icon">🎞️</div>
+          <h3>View Movies</h3>
+          <p>Browse all movies now showing.</p>
+        </button>
+        <button class="option-card" onclick="showExit()">
+          <span class="option-num">03</span>
+          <div class="option-icon">🚪</div>
+          <h3>Exit</h3>
+          <p>Close the booking system.</p>
+        </button>
+      </div>
+
+      <div class="section-title">
+        <div>
+          <h2>Featured Movies</h2>
+          <p>Hand-picked blockbusters this week</p>
+        </div>
+        <button class="btn btn-outline" onclick="viewMovies()">See all →</button>
+      </div>
+      <div class="featured" id="featured"></div>
+    </section>
+
+    <!-- ===== SCREEN: MOVIE SELECTION ===== -->
+    <section class="screen" id="screen-movies">
+      <div class="step-header">
+        <button class="back-btn" onclick="goHome()" title="Back to main menu">←</button>
+        <div>
+          <h2 id="moviesTitle">Now Showing</h2>
+          <p class="muted" id="moviesSubtitle">Choose a movie to start booking</p>
+        </div>
+      </div>
+      <div class="movie-grid" id="movieGrid"></div>
+    </section>
+
+    <!-- ===== SCREEN: CINEMA LOCATION ===== -->
+    <section class="screen" id="screen-location">
+      <div class="step-header">
+        <button class="back-btn" onclick="showScreen('movies')" title="Back">←</button>
+        <div>
+          <h2>Select Cinema Location</h2>
+          <p class="muted">Where do you want to watch?</p>
+        </div>
+      </div>
+      <div class="context"></div>
+      <div class="card-grid" id="locationGrid"></div>
+    </section>
+
+    <!-- ===== SCREEN: DATE & SHOWTIME ===== -->
+    <section class="screen" id="screen-showtime">
+      <div class="step-header">
+        <button class="back-btn" onclick="showScreen('location')" title="Back">←</button>
+        <div>
+          <h2>Select Date &amp; Showtime</h2>
+          <p class="muted">Pick when you want to watch</p>
+        </div>
+      </div>
+      <div class="context"></div>
+      <div class="panel">
+        <h3>📅 Available Dates</h3>
+        <div class="date-list" id="dateList"></div>
+      </div>
+      <div class="panel">
+        <h3>🕐 Showtimes</h3>
+        <div class="time-list" id="timeList"></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline" onclick="showScreen('location')">Back</button>
+        <button class="btn btn-primary" onclick="goToHalls()">Continue →</button>
+      </div>
+    </section>
+
+    <!-- ===== SCREEN: HALL SELECTION ===== -->
+    <section class="screen" id="screen-hall">
+      <div class="step-header">
+        <button class="back-btn" onclick="showScreen('showtime')" title="Back">←</button>
+        <div>
+          <h2>Select Cinema Hall</h2>
+          <p class="muted">Each hall has a different experience and price</p>
+        </div>
+      </div>
+      <div class="context"></div>
+      <div class="card-grid" id="hallGrid"></div>
+    </section>
+
+    <!-- ===== SCREEN: SEAT SELECTION ===== -->
+    <section class="screen" id="screen-seats">
+      <div class="step-header">
+        <button class="back-btn" onclick="showScreen('hall')" title="Back">←</button>
+        <div>
+          <h2>Choose Your Seats</h2>
+          <p class="muted" id="seatHallTitle">Hall</p>
+        </div>
+      </div>
+      <div class="context"></div>
+      <div class="seat-layout">
+        <div class="panel seat-panel">
+          <div class="cinema-screen">
+            <div class="screen-curve"></div>
+            <div class="screen-label">SCREEN</div>
+          </div>
+          <div class="seat-map" id="seatMap"></div>
+          <div class="legend">
+            <span><i style="background: var(--green)"></i>Available</span>
+            <span><i style="background: var(--primary)"></i>Booked</span>
+            <span><i style="background: var(--yellow)"></i>Selected</span>
+          </div>
+          <div class="selected-seats">
+            <span class="muted">Selected seats:</span>
+            <div id="selectedSeats"></div>
+          </div>
+        </div>
+
+        <aside class="panel summary">
+          <h3>🧾 Ticket Summary</h3>
+          <div id="seatSummary"></div>
+          <button class="btn btn-primary btn-block" onclick="goToConfirm()">Continue to Confirmation →</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== SCREEN: CONFIRMATION ===== -->
+    <section class="screen" id="screen-confirm">
+      <div class="confirm-wrap">
+        <div class="step-header">
+          <button class="back-btn" onclick="showScreen('seats')" title="Back">←</button>
+          <div>
+            <h2>Booking Confirmation</h2>
+            <p class="muted">Please check your booking details</p>
+          </div>
+        </div>
+        <div class="panel" id="confirmDetails"></div>
+        <p class="confirm-question">Confirm your booking?</p>
+        <div class="confirm-actions">
+          <button class="btn btn-outline btn-lg" onclick="askCancel()">✕ Cancel Booking</button>
+          <button class="btn btn-primary btn-lg" onclick="confirmBooking()">✓ Confirm Booking</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SCREEN: RECEIPT ===== -->
+    <section class="screen" id="screen-receipt">
+      <div id="receipt"></div>
+      <div class="receipt-actions">
+        <button class="btn btn-outline" onclick="goHome()">🏠 Back to Main Menu</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨️ Print Ticket</button>
+        <button class="btn btn-primary" onclick="startBooking()">🎟️ Book Another Movie</button>
+      </div>
+    </section>
+
+    <!-- ===== SCREEN: MY BOOKINGS ===== -->
+    <section class="screen" id="screen-bookings">
+      <div class="step-header">
+        <button class="back-btn" onclick="goHome()" title="Back to main menu">←</button>
+        <div>
+          <h2>My Bookings</h2>
+          <p class="muted">All tickets booked in this session</p>
+        </div>
+      </div>
+      <div id="bookingList"></div>
+    </section>
+
+    <!-- ===== SCREEN: EXIT ===== -->
+    <section class="screen" id="screen-exit">
+      <div class="exit-wrap">
+        <div class="exit-icon">🍿</div>
+        <h2>Thank you for using CineBook!</h2>
+        <p class="muted">Enjoy your movie. See you again soon.</p>
+        <button class="btn btn-primary btn-lg" onclick="goHome()">Back to Main Menu</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== TOAST MESSAGE ===== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ===== MODAL DIALOG ===== -->
+  <div class="modal hidden" id="modal">
+    <div class="modal-box">
+      <div class="modal-icon" id="modalIcon">⚠️</div>
+      <h3 id="modalTitle">Title</h3>
+      <p class="muted" id="modalText">Text</p>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="modalCancel">No</button>
+        <button class="btn btn-primary" id="modalConfirm">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
